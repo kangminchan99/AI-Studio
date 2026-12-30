@@ -1,3 +1,4 @@
+import { ChannelInsights } from '../components/Insights';
 import { useState } from 'react';
 import { Search, ArrowDownWideNarrow } from 'lucide-react';
 import {
@@ -37,7 +38,15 @@ export default function ChannelPage() {
         title="이건민의 풍성한 이야기"
         subtitle="선택한 기간에 게시한 영상의 누적 성과입니다."
       >
-        <PeriodPicker period={period} onChange={setPeriod} />
+        <div className="inline-row wrap">
+          <Tabs
+            label="영상 형식"
+            list={formats}
+            value={format}
+            change={setFormat}
+          />
+          <PeriodPicker period={period} onChange={setPeriod} />
+        </div>
       </PageTitle>
       <div className="two-col">
         <section className="panel pad">
@@ -52,7 +61,7 @@ export default function ChannelPage() {
               '게시 영상',
               '조회수 중앙값',
               '영상당 평균 댓글',
-              '아웃라이어 비율',
+              '3배 이상 비율',
             ].map((label, i) => (
               <div key={label}>
                 <span>{label}</span>
@@ -79,12 +88,9 @@ export default function ChannelPage() {
         <section className="panel pad">
           <div className="between">
             <h3>주제별 조회수 중앙값</h3>
-            <Tabs
-              label="영상 형식"
-              list={formats}
-              value={format}
-              change={setFormat}
-            />
+            <span className="insight-note">
+              {format} · {items.length}개
+            </span>
           </div>
           <div className="topic-bars">
             {byTopic.map(({ topic, count, views }) => (
@@ -103,6 +109,7 @@ export default function ChannelPage() {
           </div>
         </section>
       </div>
+      <ChannelInsights items={items} format={format} period={period} />
       <section className="panel">
         <div className="panel-head between">
           <h3>

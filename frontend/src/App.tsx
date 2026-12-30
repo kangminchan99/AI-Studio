@@ -10,6 +10,7 @@ import {
 import { Dialog } from '@/components/analytics/Controls';
 import { menuGroups, type MenuItem } from '@/routes/navigation';
 import './studio.css';
+import './features/youtube/insights.css';
 
 function MenuPage({ item }: { item: MenuItem }) {
   const [help, setHelp] = useState(false);
@@ -52,8 +53,9 @@ function MenuPage({ item }: { item: MenuItem }) {
             </p>
             <h3>영상에서 기획안까지</h3>
             <p>
-              영상 제목을 누르면 성과와 비교 기준을 볼 수 있어요. ‘이 영상으로
-              기획’을 선택해 편집 가능한 예시를 열어 보세요.
+              아웃라이어 분석에서 형식별 특성을 비교하고 채널 기반 기획안 10개를
+              확인하세요. 영상 제목을 누르면 성과와 비교 기준을 볼 수 있어요.
+              ‘이 영상으로 기획’을 선택해 편집 가능한 예시를 열어 보세요.
             </p>
             <h3>사진과 개인정보</h3>
             <p>

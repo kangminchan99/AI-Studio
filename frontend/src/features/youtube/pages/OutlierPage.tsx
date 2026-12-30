@@ -1,21 +1,20 @@
+import { Comparison, LimitPicker, PlanBanner } from '../components/Insights';
+import { readFilters } from '../analysis';
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router';
-import { Sparkles, SlidersHorizontal } from 'lucide-react';
-import {
-  formats,
-  periods,
-  selectVideos,
-  type Format,
-  type Period,
-} from '../demo';
+import { Sparkles } from 'lucide-react';
+import { formats, selectVideos, type Format, type Period } from '../demo';
 import { PageTitle, PeriodPicker, Tabs } from '@/components/analytics/Controls';
 import { VideoTable, Cover } from '@/components/analytics/VideoTable';
 
 export default function OutlierPage() {
-  const [params, setParams] = useSearchParams();
-  const period = periods.find((n) => String(n) === params.get('days')) ?? 30;
-  const [format, setFormat] = useState<Format>('전체');
-  const [limit, setLimit] = useState(3);
+  const [params] = useSearchParams();
+  const initial = readFilters(params);
+  const [period, setPeriod] = useState<Period>(initial.period);
+  const [format, setFormat] = useState<Format>(
+    () => formats.find((f) => f === params.get('format')) ?? '전체',
+  );
+  const [limit, setLimit] = useState(initial.limit);
   const group = selectVideos(period, format);
   const found = group
     .filter((v) => v.multiple >= limit)
@@ -27,10 +26,7 @@ export default function OutlierPage() {
         title="아웃라이어 분석"
         subtitle="같은 형식의 비교 영상보다 조회수가 높은 영상을 찾아보세요."
       >
-        <PeriodPicker
-          period={period}
-          onChange={(p: Period) => setParams({ days: String(p) })}
-        />
+        <PeriodPicker period={period} onChange={setPeriod} />
       </PageTitle>
       <section className="panel pad">
         <div className="between wrap">
@@ -40,26 +36,22 @@ export default function OutlierPage() {
             value={format}
             change={setFormat}
           />
-          <label className="control">
-            <SlidersHorizontal />
-            <select
-              aria-label="최소 성과 배수"
-              value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
-            >
-              {[2, 3, 5, 10].map((n) => (
-                <option key={n} value={n}>
-                  기준 {n}배 이상
-                </option>
-              ))}
-            </select>
-          </label>
+          <LimitPicker limit={limit} change={setLimit} />
         </div>
         <p className="sub formula">
           성과 배수 = 영상 조회수 ÷ 비교 영상 조회수 중앙값 · 예시 기준은 롱폼
-          32,000회, 쇼츠 18,500회입니다.
+          32,000회, 쇼츠 18,500회입니다. 일반 영상은 {limit}배 미만입니다. 괄호
+          안은 해당 영상 수입니다.
         </p>
       </section>
+      <div className={format === '전체' ? 'two-col' : undefined}>
+        {(['롱폼', '쇼츠'] as const)
+          .filter((f) => format === '전체' || f === format)
+          .map((f) => (
+            <Comparison key={f} format={f} items={group} limit={limit} />
+          ))}
+      </div>
+      <PlanBanner period={period} limit={limit} />
       {best && (
         <section className="panel featured">
           <Cover video={best} />
@@ -67,7 +59,7 @@ export default function OutlierPage() {
             <strong>최고 성과 {best.multiple.toFixed(1)}×</strong>
             <h3>{best.title}</h3>
             <p>
-              {group.length}개 중 {found.length}개 영상이 기준을 넘었어요.
+              {group.length}개 중 {found.length}개 영상이 기준을 충족했어요.
             </p>
           </div>
           <Link to={`/youtube/planner?video=${best.id}`} className="primary">
@@ -81,7 +73,11 @@ export default function OutlierPage() {
             성과 배수 순위 <b>{found.length}개</b>
           </h3>
         </div>
-        <VideoTable key={[period, format, limit].join('-')} items={found} />
+        <VideoTable
+          key={[period, format, limit].join('-')}
+          items={found}
+          threshold={limit}
+        />
       </section>
     </div>
   );

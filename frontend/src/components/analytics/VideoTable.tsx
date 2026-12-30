@@ -69,9 +69,11 @@ function Detail({ v, close }: { v: Video; close: () => void }) {
 export function VideoTable({
   items,
   top = false,
+  threshold = 3,
 }: {
   items: Video[];
   top?: boolean;
+  threshold?: number;
 }) {
   const [selected, setSelected] = useState<Video | null>(null);
   const [page, setPage] = useState(0);
@@ -109,7 +111,7 @@ export function VideoTable({
                   </td>
                   <td>{number(v.views)}</td>
                   <td>
-                    <b className={v.multiple >= 3 ? 'score' : ''}>
+                    <b className={v.multiple >= threshold ? 'score' : ''}>
                       {v.multiple.toFixed(1)}×
                     </b>
                   </td>

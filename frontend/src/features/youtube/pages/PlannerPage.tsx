@@ -1,3 +1,5 @@
+import { BatchPlanner } from '../components/BatchPlanner';
+import { readFilters } from '../analysis';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -48,6 +50,38 @@ ${topic} · 무엇이 다를까?
 
 export default function PlannerPage() {
   const [params] = useSearchParams();
+  const [mode, setMode] = useState<'채널 기반' | '개별 영상'>(
+    params.has('video') ? '개별 영상' : '채널 기반',
+  );
+  return (
+    <div className="stack">
+      <PageTitle
+        title="AI 콘텐츠 기획"
+        subtitle="샘플 영상과 템플릿을 사용합니다. 실제 AI 호출은 하지 않습니다."
+      >
+        <Tabs
+          label="기획 방식"
+          list={['채널 기반', '개별 영상'] as const}
+          value={mode}
+          change={setMode}
+        />
+      </PageTitle>
+      <div hidden={mode !== '채널 기반'}>
+        <BatchPlanner
+          initial={{
+            ...readFilters(params),
+            open: params.get('batch') === '1',
+          }}
+        />
+      </div>
+      <div hidden={mode !== '개별 영상'}>
+        <SinglePlanner />
+      </div>
+    </div>
+  );
+}
+function SinglePlanner() {
+  const [params] = useSearchParams();
   const initial =
     videos.find((v) => String(v.id) === params.get('video')) ?? videos[0];
   const [video, setVideo] = useState(initial);
@@ -84,128 +118,118 @@ export default function PlannerPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <div className="stack">
-      <PageTitle
-        title="AI 콘텐츠 기획"
-        subtitle="샘플 영상과 템플릿으로 기획안을 편집해 보세요. 실제 AI 호출은 하지 않습니다."
-      />
-      <div className="split">
-        <section className="panel pad form-panel">
-          <h3>기획 조건</h3>
-          <label>
-            참고 영상
-            <div className="control">
-              <select
-                value={video.id}
-                onChange={(e) => {
-                  const choice = videos.find((v) => v.id === +e.target.value)!;
-                  setVideo(choice);
-                  setTopic(choice.topic);
-                }}
-              >
-                {videos
-                  .filter((v) => v.multiple >= 3 || v.id === initial.id)
-                  .map((v) => (
-                    <option value={v.id} key={v.id}>
-                      {v.title}
-                    </option>
-                  ))}
-              </select>
-              <ChevronDown />
-            </div>
-          </label>
-          <div className="ref-video">
-            <Cover video={video} />
-            <div>
-              <strong>{video.multiple.toFixed(1)}×</strong>
-              <p>
-                {video.format} · {video.topic}
-              </p>
-            </div>
-          </div>
-          <div>
-            영상 형식
-            <Tabs
-              list={['롱폼', '쇼츠'] as const}
-              value={format}
-              change={setFormat}
-              label="기획 형식"
-            />
-          </div>
-          <label>
-            콘텐츠 주제
-            <input
-              className="control"
-              value={topic}
-              maxLength={60}
-              onChange={(e) => setTopic(e.target.value)}
-            />
-          </label>
-          <label>
-            주요 시청자
-            <div className="control">
-              <select
-                value={audience}
-                onChange={(e) => setAudience(e.target.value)}
-              >
-                {[
-                  '탈모 관리 입문자',
-                  '두피 관리에 관심 있는 직장인',
-                  '모발이식 상담을 앞둔 분',
-                ].map((s) => (
-                  <option key={s}>{s}</option>
+    <div className="split">
+      <section className="panel pad form-panel">
+        <h3>기획 조건</h3>
+        <label>
+          참고 영상
+          <div className="control">
+            <select
+              value={video.id}
+              onChange={(e) => {
+                const choice = videos.find((v) => v.id === +e.target.value)!;
+                setVideo(choice);
+                setTopic(choice.topic);
+              }}
+            >
+              {videos
+                .filter((v) => v.multiple >= 3 || v.id === initial.id)
+                .map((v) => (
+                  <option value={v.id} key={v.id}>
+                    {v.title}
+                  </option>
                 ))}
-              </select>
-              <ChevronDown />
-            </div>
-          </label>
-          <button
-            className="primary"
-            onClick={generate}
-            disabled={!topic.trim()}
-          >
-            <Sparkles />
-            기획안 예시 만들기
-          </button>
-        </section>
-        <section className="panel pad draft">
-          <div className="between">
-            <h3>
-              <FilePenLine />
-              기획안 편집
-            </h3>
-            <button
-              className="icon-btn"
-              aria-label="편집 영역 복사"
-              onClick={copy}
-            >
-              {copied === '복사 완료' ? <Check /> : <Copy />}
-            </button>
+            </select>
+            <ChevronDown />
           </div>
-          <textarea
-            aria-label="기획안 편집"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              setEdited(true);
-              setCopied('');
-            }}
+        </label>
+        <div className="ref-video">
+          <Cover video={video} />
+          <div>
+            <strong>{video.multiple.toFixed(1)}×</strong>
+            <p>
+              {video.format} · {video.topic}
+            </p>
+          </div>
+        </div>
+        <div>
+          영상 형식
+          <Tabs
+            list={['롱폼', '쇼츠'] as const}
+            value={format}
+            change={setFormat}
+            label="기획 형식"
           />
-          <div className="between">
-            <small role="status">
-              {copied || '페이지 이동 전 기획안을 저장해 주세요.'}
-            </small>
-            <button
-              className="control"
-              onClick={download}
-              disabled={!draft.trim()}
+        </div>
+        <label>
+          콘텐츠 주제
+          <input
+            className="control"
+            value={topic}
+            maxLength={60}
+            onChange={(e) => setTopic(e.target.value)}
+          />
+        </label>
+        <label>
+          주요 시청자
+          <div className="control">
+            <select
+              value={audience}
+              onChange={(e) => setAudience(e.target.value)}
             >
-              <Download />
-              TXT 저장
-            </button>
+              {[
+                '탈모 관리 입문자',
+                '두피 관리에 관심 있는 직장인',
+                '모발이식 상담을 앞둔 분',
+              ].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <ChevronDown />
           </div>
-        </section>
-      </div>
+        </label>
+        <button className="primary" onClick={generate} disabled={!topic.trim()}>
+          <Sparkles />
+          기획안 예시 만들기
+        </button>
+      </section>
+      <section className="panel pad draft">
+        <div className="between">
+          <h3>
+            <FilePenLine />
+            기획안 편집
+          </h3>
+          <button
+            className="icon-btn"
+            aria-label="편집 영역 복사"
+            onClick={copy}
+          >
+            {copied === '복사 완료' ? <Check /> : <Copy />}
+          </button>
+        </div>
+        <textarea
+          aria-label="기획안 편집"
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setEdited(true);
+            setCopied('');
+          }}
+        />
+        <div className="between">
+          <small role="status">
+            {copied || '페이지 이동 전 기획안을 저장해 주세요.'}
+          </small>
+          <button
+            className="control"
+            onClick={download}
+            disabled={!draft.trim()}
+          >
+            <Download />
+            TXT 저장
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
