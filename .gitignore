@@ -26,15 +26,10 @@ build/
 *.sqlite
 *.sqlite3
 
-# Private Data & Images
+# Private Data
 data/
 uploads/
 datasets/
-*.jpg
-*.jpeg
-*.png
-*.heic
-*.webp
 
 # AI Models
 ai/models/
@@ -51,11 +46,6 @@ ai/models/
 *.log
 
 # Additional private files
-*.JPG
-*.JPEG
-*.PNG
-*.HEIC
-*.WEBP
 *.pkl
 *.safetensors
 *.csv
