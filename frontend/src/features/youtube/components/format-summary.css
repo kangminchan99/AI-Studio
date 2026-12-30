@@ -1,0 +1,23 @@
+.format-summary {
+  overflow-wrap: anywhere;
+}
+.format-summary p {
+  margin-top: 12px;
+  line-height: 1.8;
+}
+.format-summary a {
+  color: #007464;
+  text-decoration: underline;
+  text-decoration-color: #99cec5;
+  text-underline-offset: 3px;
+}
+.format-summary a:hover {
+  text-decoration-color: currentColor;
+}
+.format-summary .format-conclusion {
+  padding-left: 12px;
+  border-left: 3px solid #65beae;
+}
+.format-conclusion strong {
+  color: #007464;
+}

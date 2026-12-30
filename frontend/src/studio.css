@@ -534,11 +534,13 @@ dialog h3 {
   white-space: nowrap;
 }
 .axis {
-  left: -13px;
-  right: -13px;
+  inset-inline: 0;
   top: calc(100% + 10px);
-  display: flex;
-  justify-content: space-between;
+}
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 .cursor {
   position: absolute;

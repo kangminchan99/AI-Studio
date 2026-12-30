@@ -1,3 +1,4 @@
+import { Help } from '@/components/analytics/Help';
 import { useRef, useState, useEffect, type ChangeEvent } from 'react';
 import {
   Camera,
@@ -86,6 +87,12 @@ export default function HairLossPage() {
     <div className="stack">
       <PageTitle
         title="탈모 사진 분석"
+        help={
+          <Help label="탈모 사진 분석">
+            촬영 구도와 미리보기를 확인하는 화면이에요. 분류 결과 예시는 선택한
+            사진과 관계없이 동일하게 표시돼요.
+          </Help>
+        }
         subtitle="촬영 구도와 사진 미리보기를 확인하세요. 이 화면에서는 실제 판정을 제공하지 않습니다."
       />
       <div className="photo-layout">
@@ -93,6 +100,10 @@ export default function HairLossPage() {
           <h3>
             <ScanLine />
             사진 미리보기
+            <Help label="사진 미리보기">
+              10MB 이하의 JPG, PNG, WebP 파일을 브라우저에서만 열어요. 사진을
+              서버로 전송하지 않으며 페이지를 나가면 미리보기가 사라져요.
+            </Help>
           </h3>
           <input
             ref={upload}
@@ -174,7 +185,13 @@ export default function HairLossPage() {
           </div>
         </section>
         <aside className="panel pad photo-guide">
-          <h3>촬영 가이드</h3>
+          <h3>
+            촬영 가이드
+            <Help label="촬영 가이드">
+              사진을 비교하려면 카메라 각도, 정수리와의 거리, 조명 방향을
+              일정하게 맞춰 주세요.
+            </Help>
+          </h3>
           <GuideIllustration />
           <ol>
             <li>정수리를 화면 중앙에 맞춰 주세요.</li>

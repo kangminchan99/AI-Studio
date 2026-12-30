@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { CalendarDays, ChevronDown, X } from 'lucide-react';
-import { periods, type Period } from '@/features/youtube/demo';
+import { periods, type Period } from '@/features/youtube/data';
 
 export function PeriodPicker({
   period,
@@ -95,16 +95,21 @@ export function Dialog({
 export function PageTitle({
   title,
   subtitle,
+  help,
   children,
 }: {
   title: string;
   subtitle: string;
+  help?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="page-title between">
       <div>
-        <h2>{title}</h2>
+        <h2>
+          {title}
+          {help}
+        </h2>
         <p className="sub">{subtitle}</p>
       </div>
       {children}

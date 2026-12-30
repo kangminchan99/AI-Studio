@@ -1,5 +1,6 @@
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { CircleHelp, Database } from 'lucide-react';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import {
@@ -9,10 +10,20 @@ import {
 } from '@/components/ui/sidebar';
 import { Dialog } from '@/components/analytics/Controls';
 import { menuGroups, type MenuItem } from '@/routes/navigation';
+import { YoutubeContext, useYoutubeRequest } from './features/youtube/api';
 import './studio.css';
 import './features/youtube/insights.css';
 
-function MenuPage({ item }: { item: MenuItem }) {
+function MenuPage({
+  item,
+  request,
+}: {
+  item: MenuItem;
+  request: ReturnType<typeof useYoutubeRequest>;
+}) {
+  const { state, retry } = request;
+  const hair = item.path === '/hair-loss';
+  const data = state.status === 'ready' ? state.data : null;
   const [help, setHelp] = useState(false);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,7 +40,13 @@ function MenuPage({ item }: { item: MenuItem }) {
         <div className="inline-row">
           <button className="demo-flag" onClick={() => setHelp(true)}>
             <Database />
-            샘플 데이터
+            {hair
+              ? '사진 미리보기'
+              : data
+                ? 'YouTube · ' + data.fetched_at.slice(11, 16)
+                : state.status === 'error'
+                  ? '연결 오류'
+                  : '연결 중'}
           </button>
           <button
             className="icon-btn"
@@ -41,15 +58,56 @@ function MenuPage({ item }: { item: MenuItem }) {
         </div>
       </header>
       <div className="workspace">
-        <item.page />
+        {hair ? (
+          <item.page />
+        ) : data ? (
+          <YoutubeContext.Provider value={data}>
+            {data.videos.length ? (
+              <item.page />
+            ) : (
+              <div className="panel pad api-notice">
+                <h3>분석할 수 있는 영상이 없어요</h3>
+                <p className="sub">
+                  제외된 영상 {data.excluded_count}개 · 영상 형식과 공개 조회수,
+                  중앙값을 확인해 주세요.
+                </p>
+              </div>
+            )}
+          </YoutubeContext.Provider>
+        ) : (
+          <section className="panel pad api-notice">
+            {state.status === 'error' ? (
+              <>
+                <h3>채널 정보를 불러오지 못했어요</h3>
+                <p className="sub" role="alert">
+                  {state.message}
+                </p>
+                <button className="primary" onClick={retry}>
+                  다시 시도
+                </button>
+              </>
+            ) : (
+              <p role="status">YouTube 채널과 영상 성과를 불러오고 있어요…</p>
+            )}
+          </section>
+        )}
       </div>
       {help && (
-        <Dialog title="시연 화면 안내" close={() => setHelp(false)}>
+        <Dialog title="사용 안내" close={() => setHelp(false)}>
           <div className="guide">
             <h3>유튜브 데이터</h3>
             <p>
-              모든 수치와 영상은 화면 확인을 위한 예시입니다. 2026년 12월 30일을
-              기준으로 기간을 바꿔 보세요.
+              업로드 목록 앞에서 최대 100개를 조회합니다. 영상 길이와 플레이어
+              비율로 형식을 추정하며 라이브, 형식 미확인, 조회수 누락 등은
+              분석에서 제외합니다. 기간은 한국 시간 기준 게시일에 적용되며 성과
+              배수의 기준은 전체 표본의 형식별 중앙값입니다.
+              {data && (
+                <>
+                  {' '}
+                  분석 {data.videos.length}개 · 제외 {data.excluded_count}개 ·{' '}
+                  {data.fetched_at.slice(0, 16).replace('T', ' ')} 기준
+                </>
+              )}
             </p>
             <h3>영상에서 기획안까지</h3>
             <p>
@@ -70,23 +128,29 @@ function MenuPage({ item }: { item: MenuItem }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const request = useYoutubeRequest(pathname !== '/hair-loss');
   return (
-    <SidebarProvider className="studio">
-      <AppSidebar />
-      <SidebarInset className="min-w-0">
-        <Routes>
-          {menuGroups.flatMap((g) =>
-            g.items.map((item) => (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={<MenuPage key={item.path} item={item} />}
-              />
-            )),
-          )}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </SidebarInset>
-    </SidebarProvider>
+    <TooltipProvider delay={180}>
+      <SidebarProvider className="studio">
+        <AppSidebar />
+        <SidebarInset className="min-w-0">
+          <Routes>
+            {menuGroups.flatMap((g) =>
+              g.items.map((item) => (
+                <Route
+                  key={item.path}
+                  path={item.path}
+                  element={
+                    <MenuPage key={item.path} item={item} request={request} />
+                  }
+                />
+              )),
+            )}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }

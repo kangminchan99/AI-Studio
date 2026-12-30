@@ -1,17 +1,17 @@
 import {
-  dateAt,
+  videoDate,
   number,
   selectVideos,
   topics,
-  videos,
+  type Topic,
   type Period,
   type Video,
-} from './demo';
+} from './data';
 import { score } from './analysis';
 
 type Idea = { title: string; cover: string; hook: string; outline: string[] };
 type Kind = Video['format'];
-const ideas: Record<Video['topic'], Record<Kind, Idea>> = {
+const ideas: Record<Topic, Record<Kind, Idea>> = {
   '생활 습관': {
     롱폼: {
       title: '1만 원으로 꾸리는 두피 관리 도구 5가지',
@@ -124,21 +124,27 @@ const ideas: Record<Video['topic'], Record<Kind, Idea>> = {
   },
 };
 
-export function buildPlans(period: Period, limit: number, format: Kind) {
-  const items = selectVideos(period, format);
+export function buildPlans(
+  videos: Video[],
+  period: Period,
+  limit: number,
+  format: Kind,
+) {
+  const items = selectVideos(videos, period, format);
   return topics
-    .map((name) => {
-      const topic = name as Video['topic'];
+    .map((topic) => {
       const group = items.filter((v) => v.topic === topic);
       const hits = group.filter((v) => v.multiple >= limit).length;
       const pool = group.length
         ? group
         : videos.filter((v) => v.format === format && v.topic === topic);
-      const ref = [...pool].sort((a, b) => b.multiple - a.multiple)[0];
+      const ref = [...pool].sort((a, b) => b.multiple - a.multiple)[0] ?? null;
       const mid = score(group);
       const reason = group.length
         ? `최근 ${period}일 ${format} ‘${topic}’ ${group.length}개 중 ${hits}개가 ${limit}배 이상입니다. 성과 배수 중앙값은 ${mid.toFixed(1)}배입니다.`
-        : `최근 ${period}일에 해당 주제의 ${format} 영상이 없습니다. 기간 밖 영상을 참고한 탐색 제안입니다.`;
+        : !ref
+          ? '수집한 영상에 같은 주제와 형식의 사례가 없습니다. 템플릿 기반 탐색 제안입니다.'
+          : `최근 ${period}일에 해당 주제의 ${format} 영상이 없습니다. 기간 밖 영상을 참고한 탐색 제안입니다.`;
       return {
         ...ideas[topic][format],
         topic,
@@ -165,8 +171,10 @@ export function sections(plan: Plan) {
   return [
     ['추천 근거', plan.reason],
     [
-      '참고 영상' + (plan.count ? '' : ' · 기간 밖'),
-      `${ref.title} (${dateAt(ref.age, true)} · ${number(ref.views)}회 · ${ref.multiple.toFixed(1)}×)`,
+      '참고 영상' + (plan.count || !ref ? '' : ' · 기간 밖'),
+      ref
+        ? `${ref.title} (${videoDate(ref)} · ${number(ref.views)}회 · ${ref.multiple.toFixed(1)}×)`
+        : '관련 영상 없음',
     ],
     [plan.format === '롱폼' ? '썸네일 문구' : '첫 화면 자막', plan.cover],
     [plan.format === '롱폼' ? '오프닝' : '첫 3초', plan.hook],

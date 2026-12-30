@@ -1,3 +1,5 @@
+import { Help } from '@/components/analytics/Help';
+import { useYoutube } from '../api';
 import { BatchPlanner } from '../components/BatchPlanner';
 import { readFilters } from '../analysis';
 import { useState } from 'react';
@@ -12,7 +14,7 @@ import {
 } from 'lucide-react';
 import { PageTitle, Tabs } from '@/components/analytics/Controls';
 import { Cover } from '@/components/analytics/VideoTable';
-import { videos, type Video } from '../demo';
+import { type Video } from '../data';
 
 function outline(video: Video, idea: string, short: boolean, audience: string) {
   const topic = idea.trim() || video.topic;
@@ -57,7 +59,14 @@ export default function PlannerPage() {
     <div className="stack">
       <PageTitle
         title="AI 콘텐츠 기획"
-        subtitle="샘플 영상과 템플릿을 사용합니다. 실제 AI 호출은 하지 않습니다."
+        help={
+          <Help label="AI 콘텐츠 기획">
+            채널 기반에서는 분석 결과로 기획 템플릿의 순위를 정해요. 개별
+            영상에서는 참고 영상과 입력한 조건으로 초안을 만들어요. 외부 AI는
+            호출하지 않아요.
+          </Help>
+        }
+        subtitle="채널 영상의 성과와 기획 템플릿을 사용합니다. 외부 AI는 호출하지 않습니다."
       >
         <Tabs
           label="기획 방식"
@@ -81,6 +90,7 @@ export default function PlannerPage() {
   );
 }
 function SinglePlanner() {
+  const { videos } = useYoutube();
   const [params] = useSearchParams();
   const initial =
     videos.find((v) => String(v.id) === params.get('video')) ?? videos[0];
@@ -120,25 +130,30 @@ function SinglePlanner() {
   return (
     <div className="split">
       <section className="panel pad form-panel">
-        <h3>기획 조건</h3>
+        <h3>
+          기획 조건
+          <Help label="기획 조건">
+            참고 영상을 고르면 형식과 주제가 채워져요. 원하는 형식과 주제,
+            시청자를 정하고 ‘기획안 예시 만들기’를 누르면 초안에 반영돼요.
+          </Help>
+        </h3>
         <label>
           참고 영상
           <div className="control">
             <select
               value={video.id}
               onChange={(e) => {
-                const choice = videos.find((v) => v.id === +e.target.value)!;
+                const choice = videos.find((v) => v.id === e.target.value)!;
                 setVideo(choice);
                 setTopic(choice.topic);
+                setFormat(choice.format);
               }}
             >
-              {videos
-                .filter((v) => v.multiple >= 3 || v.id === initial.id)
-                .map((v) => (
-                  <option value={v.id} key={v.id}>
-                    {v.title}
-                  </option>
-                ))}
+              {videos.map((v) => (
+                <option value={v.id} key={v.id}>
+                  {v.title}
+                </option>
+              ))}
             </select>
             <ChevronDown />
           </div>
@@ -198,6 +213,10 @@ function SinglePlanner() {
           <h3>
             <FilePenLine />
             기획안 편집
+            <Help label="기획안 편집">
+              초안을 직접 수정할 수 있어요. 편집 내용은 페이지를 나가거나
+              새로고침하면 사라지므로 복사하거나 TXT로 저장해 주세요.
+            </Help>
           </h3>
           <button
             className="icon-btn"

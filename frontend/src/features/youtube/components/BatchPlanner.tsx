@@ -1,3 +1,6 @@
+import { Help } from '@/components/analytics/Help';
+import { BaselineHelp } from '@/features/youtube/components/AnalysisHelp';
+import { useYoutube } from '../api';
 import { useState } from 'react';
 import {
   Check,
@@ -11,7 +14,7 @@ import {
 } from 'lucide-react';
 import { PeriodPicker, Tabs } from '@/components/analytics/Controls';
 import { Cover } from '@/components/analytics/VideoTable';
-import { type Period, type Video } from '../demo';
+import { selectVideos, type Period, type Video } from '../data';
 import { buildPlans, sections, textFor, type Plan } from '../plans';
 import { LimitPicker } from './Insights';
 
@@ -28,6 +31,7 @@ function download(text: string, name: string) {
 
 const idOf = (p: Plan) => p.format + p.topic;
 function PlanResults({ plans }: { plans: Plan[] }) {
+  const { channel } = useYoutube();
   const [format, setFormat] = useState<Video['format']>('롱폼');
   const [index, setIndex] = useState(0);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -59,6 +63,11 @@ function PlanResults({ plans }: { plans: Plan[] }) {
         <div>
           <h3>
             추천 기획안 <b>10개</b>
+            <Help label="추천 기획안">
+              형식별로 아웃라이어가 많은 주제를 먼저 보여주고, 동률이면 주제별
+              성과 배수 중앙값을 비교해요. ‘기타’ 영상은 다섯 주제의 순위에서
+              제외해요. 순위는 제작을 검토할 순서예요.
+            </Help>
           </h3>
           <p className="sub">
             롱폼과 쇼츠 각각 아웃라이어가 많은 주제부터 추천합니다. 동률이면
@@ -70,7 +79,8 @@ function PlanResults({ plans }: { plans: Plan[] }) {
           disabled={plans.some((p) => !content(p).trim())}
           onClick={() =>
             download(
-              '이건민의 풍성한 이야기 · 샘플 기획안\n\n' +
+              channel.title +
+                ' · 템플릿 기획안\n\n' +
                 plans.map(content).join('\n\n─────────────\n\n'),
               '채널 기획안 10개',
             )
@@ -157,9 +167,31 @@ function PlanResults({ plans }: { plans: Plan[] }) {
               <dl>
                 {sections(current).map(([title, body], i) => (
                   <div key={title} className={i === 1 ? 'plan-reference' : ''}>
-                    {i === 1 && <Cover video={current.ref} />}
+                    {i === 1 && current.ref && <Cover video={current.ref} />}
                     <div>
-                      <dt>{title}</dt>
+                      <dt>
+                        {title}
+                        {i === 0 && (
+                          <Help label="추천 근거">
+                            선택한 기간에 같은 형식과 주제로 올린 영상 중 기준을
+                            충족한 편수와 성과 배수 중앙값을 보여줘요.
+                          </Help>
+                        )}
+                        {i === 1 && (
+                          <Help label="참고 영상">
+                            같은 형식·주제에서 배수가 가장 높은 영상을 골라요.
+                            선택 기간에 해당 영상이 없으면 수집한 영상 중 기간
+                            밖 사례도 찾아봐요.
+                          </Help>
+                        )}
+                        {title === '검증 방법' && (
+                          <Help label="검증 방법">
+                            다음 영상을 게시한 뒤 확인할 지표예요. 현재 수집한
+                            누적 조회수만으로는 게시 직후의 성과를 알 수 없으니
+                            같은 경과 시점의 기록을 따로 비교해 주세요.
+                          </Help>
+                        )}
+                      </dt>
                       <dd>{body}</dd>
                     </div>
                   </div>
@@ -196,15 +228,22 @@ export function BatchPlanner({
   const [period, setPeriod] = useState(initial.period);
   const [limit, setLimit] = useState(initial.limit);
   const [open, setOpen] = useState(initial.open);
-  const long = buildPlans(period, limit, '롱폼');
-  const short = buildPlans(period, limit, '쇼츠');
+  const { videos, channel } = useYoutube();
+  const long = buildPlans(videos, period, limit, '롱폼');
+  const short = buildPlans(videos, period, limit, '쇼츠');
   return (
     <div className="stack">
       <section className="panel pad">
         <div className="between wrap">
           <div>
-            <h3>채널 분석 기반 기획</h3>
-            <p className="sub">이건민의 풍성한 이야기 · 롱폼 5개와 쇼츠 5개</p>
+            <h3>
+              채널 분석 기반 기획
+              <BaselineHelp label="채널 분석 기반 기획" limit={limit}>
+                최근 {period}일의 성과로 다섯 주제의 순위를 정해요. 기준을
+                충족한 영상이 없는 주제는 ‘탐색 제안’으로 표시해요.
+              </BaselineHelp>
+            </h3>
+            <p className="sub">{channel.title} · 롱폼 5개와 쇼츠 5개</p>
           </div>
           {open ? (
             <div className="inline-row wrap">
@@ -246,7 +285,8 @@ export function BatchPlanner({
                         {p.format} 5개
                       </strong>
                       <span className="insight-note">
-                        분석 영상 {rows.reduce((n, r) => n + r.count, 0)}개
+                        분석 영상{' '}
+                        {selectVideos(videos, period, p.format).length}개
                       </span>
                     </div>
                     <h3>{p.title}</h3>

@@ -1,0 +1,129 @@
+.help-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+  margin-inline: 0 -4px;
+  color: #74879a;
+  border-radius: 50%;
+  cursor: help;
+  touch-action: manipulation;
+  flex: none;
+}
+:is(h3, .metric-label) .help-trigger {
+  margin-left: -5px;
+}
+:is(th, dt, small, span, h2, strong) > .help-trigger {
+  margin-block: -4px;
+}
+h2 > .help-trigger {
+  margin-left: 4px;
+  vertical-align: 0;
+}
+.help-trigger svg.lucide {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+  color: inherit;
+}
+.help-trigger:is(:hover, :focus-visible, [data-popup-open]) {
+  color: var(--teal);
+  background: #e3f5f1;
+}
+.help-layer {
+  z-index: 100;
+}
+.help-tip {
+  width: min(312px, calc(100vw - 24px));
+  border-radius: 12px;
+  color: #e0e9f2;
+  background: #192c40;
+  box-shadow: 0 6px 26px #0d1e3433;
+  font-size: 13px;
+  line-height: 1.65;
+  font-weight: 450;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.help-body {
+  padding: 14px 16px;
+  max-height: min(var(--available-height, 100dvh), calc(100dvh - 24px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.help-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 5px;
+}
+.help-tip p + p {
+  margin-top: 7px;
+}
+.help-tip table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  margin: 10px 0 6px;
+  font-size: 12px;
+}
+.help-tip th,
+.help-tip td {
+  text-align: right;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.help-tip th {
+  font-weight: 500;
+  color: #b5c6d6;
+  border-bottom: 1px solid #ffffff29;
+}
+.help-tip td:last-child {
+  color: #8ce4d2;
+  font-weight: 650;
+}
+.help-tip :is(th, td):first-child {
+  text-align: left;
+}
+.help-tip .help-foot {
+  color: #c3d2e0;
+  font-size: 12px;
+}
+.help-arrow {
+  width: 10px;
+  height: 10px;
+  background: #192c40;
+  transform: rotate(45deg);
+}
+.help-arrow[data-side='top'] {
+  bottom: -4px;
+}
+.help-arrow[data-side='bottom'] {
+  top: -4px;
+}
+.help-arrow[data-side='left'] {
+  right: -4px;
+}
+.help-arrow[data-side='right'] {
+  left: -4px;
+}
+@media (max-width: 600px) {
+  .metric-label {
+    gap: 5px;
+  }
+  .metric-label .help-trigger {
+    margin-left: -3px;
+  }
+  .metric-label .help-trigger svg.lucide {
+    width: 14px;
+    height: 14px;
+  }
+  .video-table th .help-trigger {
+    margin-right: -6px;
+  }
+  .insight-label .help-trigger {
+    margin-inline: -3px -5px;
+  }
+}

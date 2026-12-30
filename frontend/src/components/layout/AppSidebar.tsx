@@ -60,7 +60,7 @@ export function AppSidebar() {
       <SidebarFooter className="local-note">
         <Monitor />
         <div>
-          로컬 워크스페이스<small>외부 연결 없음</small>
+          로컬 워크스페이스<small>YouTube Data API</small>
         </div>
       </SidebarFooter>
     </Sidebar>
