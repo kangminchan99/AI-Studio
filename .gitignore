@@ -1,0 +1,61 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+client_secret*.json
+token.json
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Private Data & Images
+data/
+uploads/
+datasets/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+
+# AI Models
+ai/models/
+*.pt
+*.pth
+*.onnx
+*.h5
+
+# System
+.DS_Store
+._*
+.vscode/
+.idea/
+*.log
+
+# Additional private files
+*.JPG
+*.JPEG
+*.PNG
+*.HEIC
+*.WEBP
+*.pkl
+*.safetensors
+*.csv
