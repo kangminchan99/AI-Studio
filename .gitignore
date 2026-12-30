@@ -49,3 +49,6 @@ ai/models/
 *.pkl
 *.safetensors
 *.csv
+
+# Local study notes
+/docs/AI-Studio-Study.md
