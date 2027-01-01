@@ -123,7 +123,6 @@ svg.lucide {
 .between,
 .inline-row,
 .filters,
-.photo-actions,
 .pager,
 .legend,
 .metric-label,
@@ -244,7 +243,6 @@ dialog h3 {
 .quick p,
 .guide p,
 .featured p,
-.drop-area p,
 .ref-video p {
   font-size: 14px;
   color: var(--studio-subtext);
@@ -815,8 +813,7 @@ body:has(dialog[open]) {
   font-size: 20px;
 }
 .detail,
-.guide,
-.example-level {
+.guide {
   margin-top: 18px;
 }
 .detail .cover {
@@ -978,57 +975,6 @@ body:has(dialog[open]) {
 .photo-layout {
   grid-template-columns: minmax(0, 1.5fr) minmax(325px, 1fr);
 }
-.drop-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #f8fbfc;
-  border-radius: 12px;
-  border: 1.5px dashed #aecbc8;
-  margin-block: 22px;
-  text-align: center;
-  height: 328px;
-  overflow: hidden;
-}
-.drop-area.drag {
-  border-color: var(--teal);
-  background: #def7f1;
-}
-.drop-area img {
-  object-fit: contain;
-  width: 100%;
-  height: 100%;
-}
-.upload-icon {
-  border-radius: 18px;
-  width: 70px;
-  height: 70px;
-  background: #ddf4ef;
-  display: grid;
-  place-items: center;
-  margin-bottom: 16px;
-  color: var(--teal);
-}
-.upload-icon svg.lucide {
-  width: 34px;
-  height: 34px;
-}
-.drop-area strong {
-  font-size: 17px;
-}
-.drop-area p {
-  font-size: 13px;
-}
-.photo-actions {
-  justify-content: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.photo-actions button {
-  font-size: 14px;
-  min-height: 42px;
-}
 .privacy {
   color: var(--studio-subtext);
   font-size: 12px;
@@ -1039,75 +985,10 @@ body:has(dialog[open]) {
 .privacy svg {
   color: var(--teal);
 }
-.photo-guide {
-  display: flex;
-  flex-direction: column;
-}
-.photo-guide > svg {
-  width: 100%;
-  height: 175px;
-  margin-block: 20px;
-}
-.photo-guide ol {
-  counter-reset: guide;
-  display: grid;
-  gap: 16px;
-  margin: 6px 0 26px;
-  font-size: 14px;
-  color: #485e72;
-}
-.photo-guide li {
-  counter-increment: guide;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  line-height: 1.65;
-}
-.photo-guide li:before {
-  content: counter(guide);
-  background: #e9f6f2;
-  color: var(--teal);
-  font-weight: 700;
-  border-radius: 50%;
-  text-align: center;
-  min-width: 23px;
-  font-size: 12px;
-  line-height: 23px;
-}
-.photo-guide button {
-  margin-top: auto;
-  color: var(--teal);
-}
 [role='alert'] {
   text-align: center;
   margin: 0 0 14px;
   color: #ad3427;
-}
-.example-level {
-  display: grid;
-  gap: 14px;
-  text-align: center;
-  padding: 22px;
-  background: var(--canvas);
-  border-radius: 12px;
-  margin-bottom: 14px;
-  font-size: 20px;
-}
-.example-level > div {
-  display: flex;
-  gap: 6px;
-}
-.example-level span {
-  padding: 9px;
-  flex: 1;
-  border-radius: 6px;
-  font-size: 13px;
-  background: #e4e9ee;
-  color: #596674;
-}
-.example-level span:nth-child(2) {
-  color: white;
-  background: var(--teal);
 }
 @media (min-width: 1550px) {
   .studio[data-slot='sidebar-wrapper'] {
@@ -1404,16 +1285,6 @@ body:has(dialog[open]) {
     gap: 6px;
     grid-template-columns: 76px 1fr 57px;
     font-size: 12px;
-  }
-  .drop-area {
-    height: 230px;
-  }
-  .drop-area strong {
-    font-size: 15px;
-  }
-  .photo-actions button {
-    padding-inline: 11px;
-    font-size: 13px;
   }
   .ref-video .cover {
     width: 102px;

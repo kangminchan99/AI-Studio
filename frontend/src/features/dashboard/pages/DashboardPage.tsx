@@ -98,16 +98,12 @@ export default function DashboardPage() {
             <ScanLine />
             Hair Vision
             <Help label="Hair Vision">
-              정수리 사진의 촬영 구도를 확인하는 화면이에요. 분류 결과는
-              사용법을 보여주는 예시예요.
+              정면과 정수리 사진을 한 장씩 분석해 등급별 점수를 평균해요.
             </Help>
           </h3>
-          <p>
-            정수리 사진을 불러와 촬영 구도를 확인하고 분류 결과 예시를
-            살펴보세요.
-          </p>
+          <p>정면과 정수리 사진 두 장으로 종합 결과를 확인해 보세요.</p>
           <Link className="text-link" to="/hair-loss">
-            사진 화면 열기
+            사진 분석 열기
             <ArrowRight />
           </Link>
         </section>

@@ -41,7 +41,7 @@ function MenuPage({
           <button className="demo-flag" onClick={() => setHelp(true)}>
             <Database />
             {hair
-              ? '사진 미리보기'
+              ? '로컬 분석'
               : data
                 ? 'YouTube · ' + data.fetched_at.slice(11, 16)
                 : state.status === 'error'
@@ -117,8 +117,9 @@ function MenuPage({
             </p>
             <h3>사진과 개인정보</h3>
             <p>
-              선택한 사진은 현재 브라우저에서만 미리 봅니다. 이동하면 미리보기가
-              사라지고, 실제 분석이나 외부 전송은 하지 않습니다.
+              같은 사람의 정면과 정수리 사진을 한 장씩 선택하세요. 분석을 시작할
+              때만 이 기기의 로컬 서버로 보내며 사진을 파일로 저장하지 않습니다.
+              화면을 나가면 선택과 결과가 초기화됩니다.
             </p>
           </div>
         </Dialog>

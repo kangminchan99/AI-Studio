@@ -1,19 +1,19 @@
+import { PageTitle, Tabs } from '@/components/analytics/Controls';
 import { Help } from '@/components/analytics/Help';
-import { useYoutube } from '../api';
-import { BatchPlanner } from '../components/BatchPlanner';
-import { readFilters } from '../analysis';
+import { Cover } from '@/components/analytics/VideoTable';
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  FilePenLine,
+  Sparkles,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  Copy,
-  Check,
-  Download,
-  Sparkles,
-  ChevronDown,
-  FilePenLine,
-} from 'lucide-react';
-import { PageTitle, Tabs } from '@/components/analytics/Controls';
-import { Cover } from '@/components/analytics/VideoTable';
+import { readFilters } from '../analysis';
+import { useYoutube } from '../api';
+import { BatchPlanner } from '../components/BatchPlanner';
 import { type Video } from '../data';
 
 function outline(video: Video, idea: string, short: boolean, audience: string) {
@@ -66,7 +66,7 @@ export default function PlannerPage() {
             호출하지 않아요.
           </Help>
         }
-        subtitle="채널 영상의 성과와 기획 템플릿을 사용합니다. 외부 AI는 호출하지 않습니다."
+        subtitle=""
       >
         <Tabs
           label="기획 방식"
